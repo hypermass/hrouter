@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>hRouter — the model router that takes no cut</title>
-<meta name="description" content="A credibly-neutral, OpenAI-compatible model router. BYOK, no cut — the router is never in the payment path." />
+<title>hRouter — the independent routing layer for the agent web</title>
+<meta name="description" content="Neutral by design, owned by no operator. hRouter routes each request to the model that wins on cost, latency, and quality — and shows you exactly why. Independent and auditable." />
 <style>
   :root { --bg:#0B0C0E; --fg:#EDEDEC; --muted:#8A8F98; --line:#20242B; --accent:#5EEAD4; }
   * { box-sizing:border-box; }
@@ -30,15 +30,15 @@
 <body>
 <div class="wrap">
   <div class="tag">Hypermass · neutral infrastructure</div>
-  <h1>The model router that takes <em>no cut</em>.</h1>
-  <p class="lead">Send a request; get the answer from whatever model wins on cost, quality, and latency. hRouter isn't a for-profit middleman — you bring your own provider keys, so it's <b>never in the payment path and structurally can't tax your inference.</b></p>
+  <h1>Neutral by design.<br><em>Owned by no operator.</em></h1>
+  <p class="lead">hRouter sends each request to the model that wins on cost, latency, and quality — and shows you exactly why it chose. Independent and auditable, owned by no operator, so there's no hidden incentive in which model wins.</p>
 
   <ul class="points">
-    <li><b>BYOK.</b> Your keys, your providers. hRouter holds none, resells nothing.</li>
-    <li><b>OpenAI-compatible.</b> Point your existing client at one base URL. Zero code change.</li>
-    <li><b>Auditable.</b> Routes on a public cost/quality list — every decision is reproducible.</li>
-    <li><b>Free neutral core, forever.</b> The protocol, SDK, and provider list are open (MIT).</li>
+    <li><b>Transparent.</b> Every routing decision is inspectable — see why each request went where. No black box, no hidden preference.</li>
+    <li><b>Independent.</b> Not owned by a model provider or a for-profit operator with a stake in which model you use. No house favorite.</li>
+    <li><b>Owned by no operator.</b> Credibly neutral by structure, not by promise — free core, community-governed, uncapturable.</li>
   </ul>
+  <p class="lead" style="margin-top:1.6rem;font-size:.95rem;">Open core, BYOK, self-hostable — and the router is never in your payment path.</p>
 
   <pre><span class="k">curl</span> $HROUTER/v1/chat/completions \
   -H <span class="k">"x-hrouter-key-openai: $OPENAI_KEY"</span> \

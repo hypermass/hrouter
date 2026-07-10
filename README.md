@@ -1,12 +1,14 @@
 # hRouter
 
-**A credibly-neutral, OpenAI-compatible model router. BYOK, no cut.**
+**The independent routing layer for the agent web. Neutral by design, owned by no operator.**
 
-Send a request; get the answer from whatever model wins on cost, quality, and latency. hRouter takes **no cut** — not as a promise, as an architecture: you bring your own provider keys, so the router is never in the payment path and *structurally cannot* tax your inference.
+Send a request; get the answer from whatever model wins on cost, latency, and quality — and see exactly why it chose. hRouter is independent and auditable: not owned by a model provider or a for-profit operator with a stake in which model you use, so there's no hidden incentive in which model wins.
 
-- **Neutral core, free forever.** The routing protocol, the SDK, and the public provider list are open (MIT). No account, no key gate — calls are anonymous.
-- **BYOK.** You pass your own provider keys. hRouter holds none, resells nothing.
-- **Auditable.** The router decides only on the public numbers in [`src/providers.ts`](src/providers.ts). No hidden weighting, no preferred provider — every routing decision is reproducible locally.
+- **Transparent.** The router decides only on the public numbers in [`src/providers.ts`](src/providers.ts) — no hidden weighting, no preferred provider. Every decision is inspectable and reproducible locally.
+- **Independent.** Owned by no model provider and no for-profit operator. No house favorite.
+- **Owned by no operator.** Credibly neutral by structure, not by promise — free core (MIT), community-governed, uncapturable. No account, no key gate; calls are anonymous.
+
+Open core, BYOK, self-hostable — and the router is never in your payment path (it holds no keys and resells nothing).
 
 > The paid managed layer (hosted SLA endpoint, spend analytics, enterprise key management, private provider pools) monetizes *convenience, scale, and trust* — never the routing. **The neutral core stays uncapturable.**
 
