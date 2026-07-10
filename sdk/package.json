@@ -1,0 +1,10 @@
+{
+  "name": "@hypermass/hrouter",
+  "version": "0.1.0",
+  "description": "Thin, zero-dependency client for hRouter — the credibly-neutral model router. BYOK, no cut.",
+  "type": "module",
+  "main": "index.ts",
+  "types": "index.ts",
+  "license": "MIT",
+  "keywords": ["llm", "model-router", "openai-compatible", "neutral", "byok"]
+}

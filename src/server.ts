@@ -1,4 +1,5 @@
 import express from "express";
+import { appendFileSync } from "node:fs";
 import { PROVIDERS, candidates } from "./providers.js";
 import { route } from "./router.js";
 import { logRoute, partnerMetrics } from "./log.js";
@@ -83,6 +84,17 @@ app.post("/v1/chat/completions", async (req, res) => {
 
 // Experiment read — per-partner routing rollup. (Prototype: open; gate behind an operator token before deploy.)
 app.get("/_metrics", (_req, res) => res.json({ partners: partnerMetrics() }));
+
+// Waitlist — email capture for the managed layer + design-partner program (prototype: JSONL append).
+app.post("/waitlist", (req, res) => {
+  const email = String(req.body?.email ?? "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: "valid email required" });
+  appendFileSync(process.env.HROUTER_WAITLIST ?? "./waitlist.jsonl", JSON.stringify({ email, ts: new Date().toISOString() }) + "\n");
+  res.json({ ok: true });
+});
+
+// Static landing page (the public face + waitlist form).
+app.use(express.static("web"));
 
 const port = Number(process.env.PORT ?? 8080);
 app.listen(port, () => console.log(`[hrouter] neutral router on :${port} · ${PROVIDERS.length} providers · BYOK, no cut`));
