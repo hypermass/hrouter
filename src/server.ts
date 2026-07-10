@@ -74,10 +74,20 @@ app.post("/v1/chat/completions", async (req, res) => {
     const ct = upstream.headers.get("content-type");
     if (ct) res.setHeader("content-type", ct);
     const buf = Buffer.from(await upstream.arrayBuffer());
-    logRoute({ ts: new Date().toISOString(), partner, env, requested, provider: provider.id, model: model.id, latencyMs: Date.now() - t0, ok: upstream.ok });
+    // est. cost for the feasibility read (does routing beat calling-direct) — response usage × public price.
+    let estCostUsd: number | null = null;
+    try {
+      const u = JSON.parse(buf.toString())?.usage;
+      if (u) estCostUsd = ((u.prompt_tokens ?? 0) / 1e6) * model.costIn + ((u.completion_tokens ?? 0) / 1e6) * model.costOut;
+    } catch {
+      /* streaming / non-JSON body — no usage to price */
+    }
+    // NOTE: we log routing metadata only — NEVER the caller's provider keys (they live in memory for the one
+    // forward, are never persisted or logged). Key security stays with the builder (BYOK).
+    logRoute({ ts: new Date().toISOString(), partner, env, requested, provider: provider.id, model: model.id, latencyMs: Date.now() - t0, estCostUsd, ok: upstream.ok });
     res.send(buf);
   } catch (e: any) {
-    logRoute({ ts: new Date().toISOString(), partner, env, requested, provider: provider.id, model: model.id, latencyMs: Date.now() - t0, ok: false });
+    logRoute({ ts: new Date().toISOString(), partner, env, requested, provider: provider.id, model: model.id, latencyMs: Date.now() - t0, estCostUsd: null, ok: false });
     res.status(502).json({ error: { message: `Upstream ${provider.id} failed: ${e?.message ?? e}`, type: "upstream_error" } });
   }
 });
