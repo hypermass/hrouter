@@ -49,6 +49,6 @@ npm install && npm run dev   # :8080
 
 ## Status
 
-Early prototype (v0.1). Free neutral core: router + SDK + provider list. **[Join the waitlist →](https://hrouter.dev)** for the managed layer + design-partner program.
+Early prototype (v0.1). Free neutral core: router + SDK + provider list. **[Join the waitlist →](https://hypermass.ai)** for the managed layer + design-partner program.
 
 MIT © Hypermass
