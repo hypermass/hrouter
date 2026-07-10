@@ -1,0 +1,88 @@
+import express from "express";
+import { PROVIDERS, candidates } from "./providers.js";
+import { route } from "./router.js";
+import { logRoute, partnerMetrics } from "./log.js";
+
+// hRouter — a credibly-neutral, OpenAI-compatible model router. Point any OpenAI client at this base URL.
+// BYOK: you pass your OWN provider keys (header `x-hrouter-key-<provider>: <key>`), so the router is never
+// in the payment path — it structurally cannot take a cut. It picks the best (provider, model) on the
+// PUBLIC cost/quality numbers (providers.ts), forwards your request unchanged, and hands back the answer.
+//
+// Free neutral core. No account, no key gate: calls are anonymous. `x-hrouter-partner` is optional and only
+// tags the routing logs for a design-partner test.
+
+const app = express();
+app.use(express.json({ limit: "8mb" }));
+
+app.get("/health", (_req, res) => res.json({ ok: true, providers: PROVIDERS.length }));
+
+// The public model list — what's routable, and the exact numbers the router decides on. Neutrality you can read.
+app.get("/v1/models", (_req, res) => {
+  const data = PROVIDERS.flatMap((p) =>
+    p.models.map((m) => ({
+      id: m.id,
+      provider: p.id,
+      cost_in_per_mtok: m.costIn,
+      cost_out_per_mtok: m.costOut,
+      quality: m.quality,
+      context: m.ctx,
+    })),
+  );
+  res.json({ object: "list", data });
+});
+
+// OpenAI-compatible chat completions. `model` = an explicit id, or `auto[:balanced|cheapest|best]`.
+app.post("/v1/chat/completions", async (req, res) => {
+  const t0 = Date.now();
+  const requested = String(req.body?.model ?? "auto");
+  const partner = String(req.headers["x-hrouter-partner"] ?? "anon");
+  const env = String(req.headers["x-hrouter-env"] ?? "test");
+
+  // BYOK — collect the provider keys the caller supplied (x-hrouter-key-<provider>).
+  const keys = new Map<string, string>();
+  for (const [h, v] of Object.entries(req.headers))
+    if (h.startsWith("x-hrouter-key-") && typeof v === "string") keys.set(h.slice("x-hrouter-key-".length), v);
+  if (!keys.size)
+    return res.status(400).json({
+      error: {
+        message:
+          "No provider keys. BYOK: pass your own key(s) as x-hrouter-key-<provider> (e.g. x-hrouter-key-openai). See GET /v1/models for provider ids.",
+        type: "no_keys",
+      },
+    });
+
+  const decision = route(requested, candidates(new Set(keys.keys())));
+  if (!decision)
+    return res.status(400).json({
+      error: { message: `No routable model for "${requested}" among your keyed providers (${[...keys.keys()].join(", ")}).`, type: "no_route" },
+    });
+
+  const { provider, model } = decision.candidate;
+  try {
+    const upstream = await fetch(`${provider.base}/chat/completions`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${keys.get(provider.id)}` },
+      body: JSON.stringify({ ...req.body, model: model.upstream }),
+    });
+    // Transparency: tell the caller exactly what was chosen and why (auditable header).
+    res.setHeader("x-hrouter-provider", provider.id);
+    res.setHeader("x-hrouter-model", model.id);
+    res.setHeader("x-hrouter-strategy", decision.strategy);
+    res.status(upstream.status);
+    // Pipe the body through unchanged — works for streaming and non-streaming responses alike.
+    const ct = upstream.headers.get("content-type");
+    if (ct) res.setHeader("content-type", ct);
+    const buf = Buffer.from(await upstream.arrayBuffer());
+    logRoute({ ts: new Date().toISOString(), partner, env, requested, provider: provider.id, model: model.id, latencyMs: Date.now() - t0, ok: upstream.ok });
+    res.send(buf);
+  } catch (e: any) {
+    logRoute({ ts: new Date().toISOString(), partner, env, requested, provider: provider.id, model: model.id, latencyMs: Date.now() - t0, ok: false });
+    res.status(502).json({ error: { message: `Upstream ${provider.id} failed: ${e?.message ?? e}`, type: "upstream_error" } });
+  }
+});
+
+// Experiment read — per-partner routing rollup. (Prototype: open; gate behind an operator token before deploy.)
+app.get("/_metrics", (_req, res) => res.json({ partners: partnerMetrics() }));
+
+const port = Number(process.env.PORT ?? 8080);
+app.listen(port, () => console.log(`[hrouter] neutral router on :${port} · ${PROVIDERS.length} providers · BYOK, no cut`));
