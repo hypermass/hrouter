@@ -13,7 +13,9 @@
   .tag { color:var(--accent); letter-spacing:.24em; text-transform:uppercase; font-size:.72rem; }
   h1 { font-size:clamp(2rem,6vw,3.2rem); line-height:1.08; letter-spacing:-.01em; margin:.6rem 0 1rem; }
   h1 em { color:var(--accent); font-style:normal; }
+  h2.prob { font-size:clamp(1.5rem,3.6vw,2rem); letter-spacing:-.01em; line-height:1.15; margin:3.4rem 0 1.1rem; }
   .lead { color:var(--muted); font-size:1.05rem; max-width:56ch; }
+  .lead em { color:var(--fg); font-style:italic; }
   .points { margin:2.2rem 0; padding:0; list-style:none; }
   .points li { padding:.55rem 0; border-top:1px solid var(--line); color:var(--fg); }
   .points b { color:var(--accent); }
@@ -33,6 +35,11 @@
   <h1>Neutral by design.<br><em>Owned by no operator.</em></h1>
   <p class="lead">hRouter sends each request to the model that wins on cost, latency, and quality — and shows you exactly why it chose. Independent and auditable, owned by no operator, so there's no hidden incentive in which model wins.</p>
 
+  <h2 class="prob">Routing is a trust decision you can't see.</h2>
+  <p class="lead">Models are proliferating — dozens of them, price and quality shifting weekly. So you route. But most routing is a black box: you can't audit <em>why</em> a given request went to a given model, and there's often no sortable signal for quality. You're trusting a decision you can't inspect.</p>
+  <p class="lead" style="margin-top:1rem;">And not every router is independent. Some are operated by inference providers that also route to their own compute — which puts "route to the best model" in tension with "route to our GPUs." When the router has a stake in the answer, neutrality is a claim, not a structure.</p>
+
+  <p class="tag" style="margin-top:2.6rem;display:block;">hRouter is the opposite — by structure</p>
   <ul class="points">
     <li><b>Transparent.</b> Every routing decision is inspectable — see why each request went where. No black box, no hidden preference.</li>
     <li><b>Independent.</b> Not owned by a model provider or a for-profit operator with a stake in which model you use. No house favorite.</li>
