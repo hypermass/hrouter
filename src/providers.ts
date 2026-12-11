@@ -30,8 +30,7 @@ export const PROVIDERS: Provider[] = [
     id: "openai",
     base: "https://api.openai.com/v1",
     models: [
-      { id: "gpt-4o", upstream: "gpt-4o", costIn: 2.5, costOut: 10, quality: 88, ctx: 128000 },
-      { id: "gpt-4o-mini", upstream: "gpt-4o-mini", costIn: 0.15, costOut: 0.6, quality: 74, ctx: 128000 },
+      { id: "gpt-6-luna", upstream: "gpt-6-luna", costIn: 0.1, costOut: 0.5, quality: 88, ctx: 1050000 },
     ],
   },
   {
