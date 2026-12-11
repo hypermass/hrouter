@@ -24,7 +24,7 @@ curl $HROUTER/v1/chat/completions \
   -d '{ "model": "auto:balanced", "messages": [{"role":"user","content":"hi"}] }'
 ```
 
-- `model`: an explicit id (e.g. `gpt-4o-mini`) **or** `auto[:balanced|cheapest|best]`.
+- `model`: an explicit id (e.g. `gpt-6-luna`) **or** `auto[:balanced|cheapest|best]`.
 - `x-hrouter-key-<provider>`: your key for each provider you want in the pool (BYOK). See providers below.
 - The response carries `x-hrouter-provider` / `x-hrouter-model` / `x-hrouter-strategy` so you can see exactly what was chosen.
 
