@@ -36,6 +36,8 @@ export class HRouter {
     const r = await fetch(`${this.o.baseURL}/v1/chat/completions`, {
       method: "POST",
       headers: this.headers(),
+      // Custom BYOK headers can survive cross-origin redirects.
+      redirect: Object.keys(this.o.keys).some((id) => id.toLowerCase() === "cheaper-inference") ? "error" : "follow",
       body: JSON.stringify({ model: "auto:balanced", ...params }),
     });
     if (!r.ok) throw new Error(`hrouter ${r.status}: ${await r.text()}`);
