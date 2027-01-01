@@ -39,7 +39,22 @@ Transparent, on public numbers only:
 
 ## Providers
 
-A starter set of OpenAI-compatible providers (OpenAI, Together, Fireworks, Groq, DeepInfra). **Adding a provider is a PR** to `src/providers.ts` — that's the network effect: more providers → better routing → more callers → more providers.
+A starter set of OpenAI-compatible providers (OpenAI, Together, Fireworks, Groq, DeepInfra, Cheaper Inference). **Adding a provider is a PR** to `src/providers.ts` — that's the network effect: more providers → better routing → more callers → more providers.
+
+### Cheaper Inference
+
+To send a paid request through a trusted hRouter instance, supply a dedicated key and request `cheaper-inference/gpt-6-luna`. The bare `gpt-6-luna` ID still selects OpenAI.
+
+```bash
+curl "$HROUTER/v1/chat/completions" \
+  -H "content-type: application/json" \
+  -H "x-hrouter-key-cheaper-inference: $CHEAPER_INFERENCE_API_KEY" \
+  -d '{"model":"cheaper-inference/gpt-6-luna","messages":[{"role":"user","content":"hi"}]}'
+```
+
+Including this header also adds the provider to the pool for `auto` requests, including requests with no model. Omit it to opt out. If selected, hRouter forwards your request body to Cheaper Inference with [model lock](https://www.cheaperinference.com/api-reference) enabled. Use HTTPS for remote routers and avoid sending sensitive data.
+
+The [listed rates](https://api.cheaperinference.com/public/models/gpt-6-luna) on 2027-01-01 were $0.07 input and $0.35 output per million tokens for standard requests with up to 272,000 input tokens. Routing and logs use these estimates even for longer prompts, which cost more. The quality score uses hRouter's existing estimate for the same model.
 
 ## Run locally
 

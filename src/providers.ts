@@ -62,6 +62,15 @@ export const PROVIDERS: Provider[] = [
       { id: "llama-3.3-70b", upstream: "meta-llama/Llama-3.3-70B-Instruct", costIn: 0.23, costOut: 0.4, quality: 80, ctx: 128000 },
     ],
   },
+  {
+    id: "cheaper-inference",
+    base: "https://api.cheaperinference.com/v1",
+    // Standard prices through 272k input tokens, same quality estimate as OpenAI's entry.
+    // https://api.cheaperinference.com/public/models/gpt-6-luna (2027-01-01)
+    models: [
+      { id: "cheaper-inference/gpt-6-luna", upstream: "gpt-6-luna", costIn: 0.07, costOut: 0.35, quality: 88, ctx: 1050000 },
+    ],
+  },
 ];
 
 /** All (provider, model) pairs the caller supplied a key for. */

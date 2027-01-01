@@ -41,8 +41,11 @@ app.post("/v1/chat/completions", async (req, res) => {
 
   // BYOK — collect the provider keys the caller supplied (x-hrouter-key-<provider>).
   const keys = new Map<string, string>();
-  for (const [h, v] of Object.entries(req.headers))
+  for (const [h, v] of Object.entries(req.headers)) {
+    if (h === "x-hrouter-key-cheaper-inference" && (typeof v !== "string" || !/^[^,\s]+$/.test(v)))
+      return res.status(400).json({ error: { message: "Supply one nonempty Cheaper Inference key.", type: "invalid_key" } });
     if (h.startsWith("x-hrouter-key-") && typeof v === "string") keys.set(h.slice("x-hrouter-key-".length), v);
+  }
   if (!keys.size)
     return res.status(400).json({
       error: {
@@ -59,10 +62,14 @@ app.post("/v1/chat/completions", async (req, res) => {
     });
 
   const { provider, model } = decision.candidate;
+  const isCheaperInference = provider.id === "cheaper-inference";
   try {
+    const headers: Record<string, string> = { "content-type": "application/json", authorization: `Bearer ${keys.get(provider.id)}` };
+    if (isCheaperInference) headers["x-ci-model-lock"] = "1";
     const upstream = await fetch(`${provider.base}/chat/completions`, {
       method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${keys.get(provider.id)}` },
+      headers,
+      redirect: isCheaperInference ? "error" : "follow",
       body: JSON.stringify({ ...req.body, model: model.upstream }),
     });
     // Transparency: tell the caller exactly what was chosen and why (auditable header).
@@ -70,6 +77,11 @@ app.post("/v1/chat/completions", async (req, res) => {
     res.setHeader("x-hrouter-model", model.id);
     res.setHeader("x-hrouter-strategy", decision.strategy);
     res.status(upstream.status);
+    if (isCheaperInference && !upstream.ok) {
+      await upstream.body?.cancel();
+      logRoute({ ts: new Date().toISOString(), partner, env, requested, provider: provider.id, model: model.id, latencyMs: Date.now() - t0, estCostUsd: null, ok: false });
+      return res.json({ error: { message: "Cheaper Inference request failed.", type: "upstream_error" } });
+    }
     // Pipe the body through unchanged — works for streaming and non-streaming responses alike.
     const ct = upstream.headers.get("content-type");
     if (ct) res.setHeader("content-type", ct);
@@ -88,7 +100,8 @@ app.post("/v1/chat/completions", async (req, res) => {
     res.send(buf);
   } catch (e: any) {
     logRoute({ ts: new Date().toISOString(), partner, env, requested, provider: provider.id, model: model.id, latencyMs: Date.now() - t0, estCostUsd: null, ok: false });
-    res.status(502).json({ error: { message: `Upstream ${provider.id} failed: ${e?.message ?? e}`, type: "upstream_error" } });
+    const message = isCheaperInference ? "Cheaper Inference request failed." : `Upstream ${provider.id} failed: ${e?.message ?? e}`;
+    res.status(502).json({ error: { message, type: "upstream_error" } });
   }
 });
 
